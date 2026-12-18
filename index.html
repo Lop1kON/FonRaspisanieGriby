@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
+body{background:#070d0e;background-image:linear-gradient(rgba(7,13,14,.45),rgba(7,13,14,.55)),url('bg.gif');background-size:cover;background-position:center;color:#e2f5ec;width:100vw;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 16px 138px;position:relative}
+canvas{position:absolute;inset:0;z-index:0;pointer-events:none}
+.lock-clock-ring{position:absolute;top:108px;left:50%;transform:translateX(-50%);width:215px;height:142px;border-radius:36px;border:1.5px solid rgba(46,229,133,.55);background:rgba(12,38,28,.6);box-shadow:0 0 18px rgba(46,229,133,.22),inset 0 0 12px rgba(46,229,133,.14);pointer-events:none;z-index:0}
+.ios-dock{position:absolute;bottom:14px;left:10px;right:10px;height:76px;border-radius:26px;border:1.5px solid rgba(46,229,133,.55);background:rgba(12,38,28,.6);backdrop-filter:blur(10px);box-shadow:0 0 18px rgba(46,229,133,.2),inset 0 0 10px rgba(46,229,133,.1);pointer-events:none;z-index:0}
+.slots{position:absolute;top:284px;left:49.6px;right:49.6px;display:flex;justify-content:space-between;pointer-events:none;z-index:0}
+.slot{width:56px;height:56px;border-radius:16px;border:1.5px solid rgba(46,229,133,.65);background:rgba(12,38,28,.68);box-shadow:0 0 14px rgba(46,229,133,.22),inset 0 0 8px rgba(46,229,133,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1px}68);box-shadow:0 0 14px rgba(46,229,133,.22),inset 0 0 8px rgba(46,229,133,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1px}68);box-shadow:0 0 14px rgba(46,229,133,.22),inset 0 0 8px rgba(46,229,133,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1px}68);box-shadow:0 0 14px rgba(46,229,133,.2),inset 0 0 8px rgba(46,229,133,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px}68);box-shadow:0 0 14px rgba(46,229,133,.2),inset 0 0 8px rgba(46,229,133,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px}
+.s-top{font-size:.6rem;color:#7a9e91;text-transform:uppercase;font-weight:700;line-height:1}
+.s-val{font-size:1.15rem;font-weight:800;color:#fff;text-shadow:0 0 8px rgba(46,229,133,.35);line-height:1.15;margin-top:2px}
+.s-sub{font-size:.55rem;color:#2ee585;font-weight:600;line-height:1;margin-top:1px}
+.w{position:relative;z-index:1;display:flex;flex-direction:column;gap:7px}
+.tc,.sb{background:rgba(14,27,30,.85);backdrop-filter:blur(8px);border-radius:16px;padding:9px 12px}
+.tc{border:1px solid #2ee585;box-shadow:0 0 20px rgba(46,229,133,.18);text-align:center}
+.bg{display:inline-block;background:rgba(46,229,133,.15);color:#2ee585;padding:2.5px 10px;border-radius:14px;font-size:.66rem;font-weight:700;text-transform:uppercase;margin-bottom:2px}
+.cd{font-size:1.95rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 10px rgba(46,229,133,.3);line-height:1.1}
+.nx{font-size:.76rem;color:#7a9e91;margin-top:2px}.nx b{color:#e2f5ec}
+.sb{border:1px solid rgba(46,229,133,.25);padding:7px 11px}
+.sh{font-size:.64rem;color:#7a9e91;text-transform:uppercase;margin-bottom:3px;display:flex;justify-content:space-between}
+.r{display:flex;justify-content:space-between;align-items:center;padding:2px 7px;border-radius:7px;font-size:.73rem;margin-bottom:1.5px}
+.r.a{background:rgba(46,229,133,.18);border-left:3px solid #2ee585;color:#fff;font-weight:600}
+.r.p{opacity:.38}.t{font-size:.66rem;color:#7a9e91;font-variant-numeric:tabular-nums}.r.a .t{color:#2ee585}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="lock-clock-ring"></div>
+<div class="ios-dock"></div>
+<div class="slots"><div class="slot" id="sl1"></div><div class="slot" id="sl2"></div><div class="slot" id="sl3"></div></div>
+<div class="w">
+<div class="tc"><div class="bg" id="st">...</div><div class="cd" id="tm">--:--</div><div class="nx" id="nx">—</div></div>
+<div class="sb"><div class="sh"><span>🍄 9Б • Расписание</span><span id="dn"></span></div><div id="ls"></div></div>
+</div>
+<script>
+const B=[0,["08:00","08:40"],["08:50","09:30"],["09:50","10:30"],["10:50","11:30"],["11:45","12:25"],["12:35","13:15"],["13:25","14:05"],["14:25","15:05"]];
+const S={
+1:[[1,"РОВ","4311"],[2,"Биология","331"],[3,"Физ-ра","б.з"],[4,"Англ. яз.","4311"],[5,"Физика","425"],[6,"Литература","336"]],
+2:[[1,"Химия","433"],[2,"ОБЗР","311"],[3,"Русский язык","336"],
+[4,"Русский язык","336"],[5,"Математика","424"],[6,"Математика","424"]],
+3:[[1,"Русский язык","336"],[2,"История","315"],[3,"Математика","424"],[4,"Математика","424"],[5,"Обществознание","315"],[6,"География","313"],[8,"ОГЭ инф","123"]],
+4:[[1,"Россия - мои горизонты","4311"],[2,"История","315"],[3,"Биология","331"],[4,"География","313"],[5,"Математика","424"],[6,"Математика","424"]],
+5:[[1,"Информатика","123/221"],[2,"Физ-ра","м.з"],[3,"Англ. яз.","4311"],[4,"Литература","336"],[5,"Литература","336"],[6,"Химия","433"],[8,"ОГЭ физика","425"]],
+6:[[1,"Физика","425"],[2,"Физика","425"],[3,"Мат/Рус","424/336"],[4,"Мат/Рус","424/336"],[5,"Англ. яз.","4311"],[6,"Технология",""]]
+};
+
+const P={2:["16:00","17:00","18:00","19:50"],3:["17:00","17:40","19:00","19:50"],5:["16:00","17:00","18:00","19:50"]};
+const PR={6:["14:00","16:50"]};
+const MUSH=[0,1,2,3,1,3,3];
+const D=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+const sec=t=>{const p=t.split(':');return p[0]*3600+p[1]*60};
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),c=s%60,p=n=>n<10?'0'+n:n;return h?h+':'+p(m)+':'+p(c):p(m)+':'+p(c)};
+
+function upd(){
+const n=new Date(),d=n.getDay(),cur=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),L=S[d]||[],pool=P[d],prog=PR[d];
+document.getElementById('dn').textContent=D[d];
+const mc=MUSH[d];
+document.getElementById('sl1').innerHTML=mc===0?'<div class="s-val" style="font-size:1.25rem">🌿</div><div class="s-sub">Вых</div>':'<div class="s-val" style="font-size:.95rem;letter-spacing:-1px">'+'🍄'.repeat(mc)+'</div><div class="s-sub">Загруз</div>';
+const today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),endSch=new Date(n.getFullYear(),11,30),diff=Math.round((endSch-today)/86400000);
+document.getElementById('sl2').innerHTML=diff>=0?'<div class="s-top" style="font-size:.7rem">🎄</div><div class="s-val" style="font-size:1.05rem;margin-top:1px">'+diff+'</div><div class="s-sub" style="font-size:.5rem">дн.</div>':'<div class="s-val" style="font-size:1.1rem">🎉</div><div class="s-sub" style="font-size:.48rem">Каникулы!</div>';
+let rem=0;for(let i=0;i<L.length;i++){if(cur<sec(B[L[i][0]][1]))rem++}
+const eve=(pool&&cur<sec(pool[3]))?'🏊‍♂️':(prog&&cur<sec(prog[1]))?'💻':'🌿';
+document.getElementById('sl3').innerHTML=rem>0?'<div class="s-top">Ост:</div><div class="s-val">'+rem+'</div>':'<div class="s-val" style="font-size:1.55rem">'+eve+'</div>';
+const st=document.getElementById('st'),tm=document.getElementById('tm'),nx=document.getElementById('nx'),ls=document.getElementById('ls');
+if(!L.length&&!pool&&!prog){ls.innerHTML='<div style="text-align:center;color:#7a9e91;padding:8px;font-size:.75rem">Уроков нет 🌿</div>';st.textContent="Выходной";tm.textContent="Отдых 🍄";nx.innerHTML="Уроков нет";return}
+let h='';
+for(let i=0;i<L.length;i++){
+const num=L[i][0],nm=L[i][1],rm=L[i][2],bs=B[num][0],be=B[num][1],s=sec(bs),e=sec(be),cl=cur>=s&&cur<e?'a':cur>=e?'p':'';
+h+='<div class="r '+cl+'"><span>'+num+'. '+nm+(rm?' <small style="color:#7a9e91">('+rm+')</small>':'')+'</span><span class="t">'+bs+'–'+be+'</span></div>';
+}
+if(pool){const cl=cur>=sec(pool[0])&&cur<sec(pool[3])?'a':cur>=sec(pool[3])?'p':'';h+='<div class="r '+cl+'" style="margin-top:3px;border-top:1px dashed rgba(46,229,133,.2);padding-top:4px"><span>🏊‍♂️ Бассейн</span><span class="t">'+pool[2]+'–'+pool[3]+'</span></div>'}
+if(prog){const cl=cur>=sec(prog[0])&&cur<sec(prog[1])?'a':cur>=sec(prog[1])?'p':'';h+='<div class="r '+cl+'" style="margin-top:3px;border-top:1px dashed rgba(46,229,133,.2);padding-top:4px"><span>💻 Программирование</span><span class="t">'+prog[0]+'–'+prog[1]+'</span></div>'}
+ls.innerHTML=h;
+for(let i=0;i<L.length;i++){
+const num=L[i][0],nm=L[i][1],rm=L[i][2],bs=B[num][0],be=B[num][1],s=sec(bs),e=sec(be);
+if(cur<s){st.textContent=i===0?"До 1-го урока":(num-L[i-1][0]>1?"Окно • До урока":"Перемена");tm.textContent=fmt(s-cur);nx.innerHTML='Далее: <b>'+nm+'</b>'+(rm?' ('+rm+')':'');return}
+if(cur<e){const nxL=L[i+1];st.textContent='Идет: '+nm;tm.textContent=fmt(e-cur);nx.innerHTML=nxL?'Далее: <b>'+nxL[1]+'</b>'+(nxL[2]?' ('+nxL[2]+')':''):pool?'Далее: <b>Бассейн</b> (сборы в '+pool[0]+')':prog?'Далее: <b>Программирование</b> (в '+prog[0]+')':'Далее: <b>Домой! 🎉</b>';return}
+}
+if(pool){
+const pp=sec(pool[0]),po=sec(pool[1]),ps=sec(pool[2]),pe=sec(pool[3]);
+if(cur<pp){st.textContent="До сборов в бассейн";tm.textContent=fmt(pp-cur);nx.innerHTML='Сборы в <b>'+pool[0]+'</b> • Выход в <b>'+pool[1]+'</b>';return}
+if(cur<po){st.textContent="Готовься к тренировке!";tm.textContent=fmt(po-cur);nx.innerHTML='Выход из дома в <b>'+pool[1]+'</b> • Начало в <b>'+pool[2]+'</b>';return}
+if(cur<ps){st.textContent="Выходи из дома!";tm.textContent=fmt(ps-cur);nx.innerHTML='🏊‍♂️ Начало в <b>'+pool[2]+'</b> (до '+pool[3]+')';return}
+if(cur<pe){st.textContent="🏊‍♂️ Идет тренировка";tm.textContent=fmt(pe-cur);nx.innerHTML='Конец в <b>'+pool[3]+'</b>';return}
+}
+if(prog){
+const prs=sec(prog[0]),pre=sec(prog[1]);
+if(cur<prs){st.textContent="До программирования";tm.textContent=fmt(prs-cur);nx.innerHTML='💻 Начало в <b>'+prog[0]+'</b> (до '+prog[1]+')';return}
+if(cur<pre){st.textContent="💻 Программирование";tm.textContent=fmt(pre-cur);nx.innerHTML='Конец в <b>'+prog[1]+'</b>';return}
+}
+st.textContent="На сегодня всё";tm.textContent="Свободен 🌿";nx.innerHTML="Занятия и тренировки окончены";
+}
+const c=document.getElementById('c'),ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+const sp=Array.from({length:22},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2+1,vy:-(Math.random()*.35+.15),vx:(Math.random()-.5)*.25,a:Math.random()*.6+.2}));
+function dr(){ctx.clearRect(0,0,c.width,c.height);for(let s of sp){s.y+=s.vy;s.x+=s.vx;if(s.y<-10)s.y=c.height+10;if(s.x<-10)s.x=c.width+10;if(s.x>c.width+10)s.x=-10;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fillStyle='rgba(46,229,133,'+s.a+')';ctx.fill()}requestAnimationFrame(dr)}
+upd();setInterval(upd,1000);dr();
+</script>
+</body>
+</html>
